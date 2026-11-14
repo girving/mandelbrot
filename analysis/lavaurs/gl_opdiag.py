@@ -29,6 +29,7 @@ def main():
     ap.add_argument('--threads', type=int, default=4)
     ap.add_argument('--max-sources', type=int, default=10**9)   # diagnose only the heaviest sources
     ap.add_argument('--cache', default='')                      # dchildren output file (reused if present)
+    ap.add_argument('--model', choices=['dchildren', 'fchildren'], default='fchildren')
     ap.add_argument('--own-param', action='store_true')         # compute the parameter children here (cached) instead of
                                                                 # the census raw file; no census verdicts (all children
                                                                 # with w < 1 outside 4 radii are compared)
@@ -73,12 +74,12 @@ def main():
             (big if heavy else small).append('%s~%s %d %d %.17g %.17g %.6g %d %.17g %.17g %d %d' % (
                 nm, tn, r, n, c.real, c.imag, radius(C), nt, ct.real, ct.imag, jc - jd, jc + ju))
     def run(lines, starts, use_eps):
-        e = dict(env, CHILDREN_STARTS=str(starts), DCH_EPS=str(use_eps))
-        return subprocess.run([BIN, str(a.p), str(q), 'dchildren', str(a.threads)], input='\n'.join(lines) + '\n',
+        e = dict(env, CHILDREN_STARTS=str(starts), DCH_EPS=str(use_eps), FCH_T=str(use_eps))
+        return subprocess.run([BIN, str(a.p), str(q), a.model, str(a.threads)], input='\n'.join(lines) + '\n',
                               capture_output=True, text=True, env=e).stdout
     dyns = {}
     for use_eps in (1, 0):
-        cf = '%s.eps%d' % (a.cache, use_eps) if a.cache else ''
+        cf = '%s.%s%d' % (a.cache, a.model, use_eps) if a.cache else ''
         if cf and os.path.exists(cf): dyns[use_eps] = open(cf).read()
         else:
             dyns[use_eps] = run(big, a.starts, use_eps) + run(small, 0, use_eps)
@@ -120,7 +121,10 @@ def main():
         o = np.argsort(x); cw = np.cumsum(w[o]) / w.sum()
         return [x[o][min(len(x) - 1, np.searchsorted(cw, qq))] for qq in qs]
     first = True
-    for use_eps, label in ((1, 'one-step map with ε (H + ε(p - p*))'), (0, 'frozen σ, multiplicative (ε = 0)')):
+    labels = {'dchildren': ('one-step map with ε (H + ε(p - p*))', 'one-step, ε = 0'),
+              'fchildren': ('frozen-σ dynamics F = H + σ_X, parameter derivative along the orbit (T kept)',
+                            'frozen-σ dynamics, purely multiplicative |Π H\'|^-4')}[a.model]
+    for use_eps, label in ((1, labels[0]), (0, labels[1])):
         dy = defaultdict(list)
         for l in dyns[use_eps].splitlines():
             f = l.split(); key = f[0].rsplit('|', 2)

@@ -66,14 +66,18 @@ class Jet:
     def apply(s, f0, f1, f2):  # f(s) for scalar f with derivatives f1, f2 at s.v
         return Jet(f0, f1 * s.w, f1 * s.s, f2 * s.w * s.w + f1 * s.ww, f2 * s.w * s.s + f1 * s.ws)
 
+TRANSITS = 1
+
 def R(w, sigma, n):
+    """F^n ∘ g_σ^TRANSITS ∘ F as a 2-jet in (w, σ)"""
     x = Jet(w, 1, 0, 0, 0)
     x = x.apply(F(x.v), dF(x.v), 2)                               # F
-    p0, p1, p2, petal = phi_a3(x.v)
-    x = x.apply(p0, p1, p2)                                       # Φ_a
-    x = Jet(x.v + sigma, x.w, x.s + 1, x.ww, x.ws)                # + σ
-    q0, q1, q2 = psi3(x.v, petal)
-    x = x.apply(q0, q1, q2)                                       # Ψ
+    for _ in range(TRANSITS):
+        p0, p1, p2, petal = phi_a3(x.v)
+        x = x.apply(p0, p1, p2)                                   # Φ_a
+        x = Jet(x.v + sigma, x.w, x.s + 1, x.ww, x.ws)            # + σ
+        q0, q1, q2 = psi3(x.v, petal)
+        x = x.apply(q0, q1, q2)                                   # Ψ
     for _ in range(n): x = x.apply(F(x.v), dF(x.v), 2)            # F^n
     return x
 
