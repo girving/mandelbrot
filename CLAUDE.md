@@ -23,3 +23,10 @@ Builds use `-Werror` with `warning_level=2`. CUDA (sm_80, via clang `-x cuda`) i
 - **Series machinery**: `series.h/cc` implements power-series operations (mul, div, inv, exp, log and their `1p`-shifted variants) on top of `fft.h/cc`; `area.cc` drives the Böttcher-series area computation, and `arb_area.cc` is its rigorous arb counterpart.
 - **Build-time code generation**: the `codelets` executable (from `codelets.cc`, `exp.cc`, `nearest.cc`, `sig.cc`) generates the `gen-*.h` headers (expansion arithmetic, FFT butterflies, series bases) that `area`/`expansion`/`series` compile against.
 - **CPU/GPU sharing**: the same `.cc` sources compile for CUDA when available; `loops.h`, `device.h`, and `cutil.h` abstract over serial, OpenMP, and CUDA execution.
+
+## Public downloads (web)
+
+- `https://mandelbrot.naml.us` serves the `numpy/f-k*.npy` files linked from the README, and four small `exp2-11mar*/log` files (the Colab reads three of them), from the Cloudflare R2 bucket `mandelbrot`. `web/worker.js` lists what is public.
+- **Keep costs bounded**: downloads go through the worker because the free plan stops at 100,000 requests a day (shared with the account's other sites). Don't enable the bucket's own public access (`r2.dev` or a custom domain), which has no such limit, and keep the account on the Workers free plan.
+- Deploy with `cd web && wrangler deploy`. The usual narrow `wrangler` login is enough, but can't read or change the bucket; for that, make a temporary R2 key limited to it in the dashboard and use `rclone`.
+- The originals, along with other runs that were never public, are in the Google bucket `gs://mandelbrot`.

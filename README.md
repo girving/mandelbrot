@@ -44,7 +44,7 @@ Worse, accurate extrapolation of the series seems out of reach: out to $2^{26}$ 
 
 For an `.npy` file with the series coefficients out to $2^k$ terms, set `$k` to 1, 2, ..., 26, or 27 and download
 
-* `https://storage.googleapis.com/mandelbrot/numpy/f-k$k.npy`
+* `https://mandelbrot.naml.us/numpy/f-k$k.npy`
 
 The shape will be `[2^k, 2]` corresponding to expansion arithmetic with 2 doubles; sum across the last axis if you want a single double.
 

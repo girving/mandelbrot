@@ -1,0 +1,11 @@
+// Public downloads at https://mandelbrot.naml.us, served from an R2 bucket.  Publish with:
+//   cd web && wrangler deploy
+{
+  "name": "mandelbrot",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-27",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{"pattern": "mandelbrot.naml.us", "custom_domain": true}],
+  "r2_buckets": [{"binding": "FILES", "bucket_name": "mandelbrot"}]
+}
